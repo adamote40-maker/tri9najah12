@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🎓 الطريق نحو النجاح - دروس وامتحانات</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+</head>
+<body class="bg-slate-900 text-slate-100 font-sans min-h-screen scroll-smooth">
+
+    <nav class="bg-slate-800 border-b border-slate-700 px-6 py-4 flex justify-between items-center sticky top-0 z-50 shadow-md">
+        <h1 onclick="resetFilter()" class="text-2xl font-bold text-amber-400 flex items-center gap-2 cursor-pointer hover:opacity-80">
+            🎒 الطريق نحو النجاح
+        </h1>
+        <div class="flex items-center gap-4">
+            <span id="user-badge" class="hidden bg-blue-950 text-blue-400 border border-blue-800 text-xs font-bold px-3 py-1 rounded-full">👤 حساب تلميذ مفعّل</span>
+            <span id="admin-badge" class="hidden bg-red-950 text-red-400 border border-red-800 text-xs font-bold px-3 py-1 rounded-full">🔧 لوحة الأدمين مفعلة</span>
+            <button id="login-btn" onclick="toggleLoginModal()" class="bg-blue-600 hover:bg-blue-700 text-white px-5 py-2 rounded-xl font-bold transition-all transform hover:scale-105 cursor-pointer">
+                تسجيل الدخول 🔑
+            </button>
+        </div>
+    </nav>
+
+    <div id="login-modal" class="hidden fixed inset-0 bg-black/70 flex items-center justify-center z-50 p-4 backdrop-blur-sm">
+        <div class="bg-slate-800 border border-slate-700 p-8 rounded-2xl shadow-2xl max-w-sm w-full relative">
+            <button onclick="toggleLoginModal()" class="absolute top-4 left-4 text-slate-400 hover:text-white font-bold cursor-pointer">✕</button>
+            <h3 class="text-xl font-bold text-center text-white mb-2">تسجيل الدخول 🔑</h3>
+            <p class="text-xs text-center text-slate-400 mb-6">يمكن للتلاميذ التسجيل بأي حساب، ولوحة التحكم تفتح للأدمين فقط.</p>
+            
+            <div class="space-y-4">
+                <div>
+                    <label class="block text-xs text-slate-400 mb-1">البريد الإلكتروني:</label>
+                    <input type="email" id="login-email" placeholder="example@email.com" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-2 text-sm focus:outline-none focus:border-blue-500 text-white">
+                </div>
+                <div>
+                    <label class="block text-xs text-slate-400 mb-1">كلمة المرور:</label>
+                    <input type="password" id="login-password" placeholder="••••••••" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-2 text-sm focus:outline-none focus:border-blue-500 text-white">
+                </div>
+                <button onclick="handleLogin()" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-2.5 rounded-xl transition-all cursor-pointer mt-2 shadow-lg shadow-blue-600/20">
+                    دخول 🚀
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <main class="max-w-6xl mx-auto p-6">
+        <div id="admin-dashboard" class="hidden my-6 bg-slate-800/80 border-2 border-dashed border-amber-500/40 p-6 rounded-3xl shadow-xl">
+            <h3 class="text-lg font-bold text-amber-400 mb-4 flex items-center gap-2">➕ رفع ملف PDF ديريكت لـ سوبابيز (Bucket: adam):</h3>
+            <div class="grid grid-cols-1 md:grid-cols-5 gap-4 items-end">
+                <div>
+                    <label class="block text-xs text-slate-400 mb-1">عنوان الملف:</label>
+                    <input type="text" id="file-title" placeholder="مثلا: امتحان الموحد 2026" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-2 text-sm focus:outline-none focus:border-amber-500 text-white">
+                </div>
+                <div>
+                    <label class="block text-xs text-slate-400 mb-1">المادة الدراسية:</label>
+                    <select id="file-subject" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-2 text-sm focus:outline-none focus:border-amber-500 text-slate-300">
+                        <option value="الرياضيات">الرياضيات</option>
+                        <option value="اللغة العربية">اللغة العربية</option>
+                        <option value="اللغة الفرنسية">اللغة الفرنسية</option>
+                        <option value="النشاط العلمي">النشاط العلمي</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-xs text-slate-400 mb-1">وصف قصير:</label>
+                    <input type="text" id="file-desc" placeholder="امتحان مع التصحيح..." class="w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-2 text-sm focus:outline-none focus:border-amber-500 text-white">
+                </div>
+                <div>
+                    <label class="block text-xs text-slate-400 mb-1">اختر ملف الـ PDF 📄:</label>
+                    <input type="file" id="file-input-pdf" accept=".pdf" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-2 py-1 text-xs focus:outline-none focus:border-amber-500 text-slate-300 file:bg-slate-700 file:text-white file:border-0 file:px-3 file:py-1 file:rounded-lg file:ml-2 file:cursor-pointer">
+                </div>
+                <button id="upload-btn" onclick="addNewFile()" class="bg-amber-500 hover:bg-amber-600 text-slate-900 font-extrabold py-2 px-4 rounded-xl shadow-md transition-all cursor-pointer h-10 flex items-center justify-center gap-1">
+                    <span id="btn-text">رفع وحفظ 💾</span>
+                </button>
+            </div>
+        </div>
+
+        <div class="text-center my-10 bg-gradient-to-r from-blue-900/40 to-indigo-900/40 border border-slate-700 p-8 rounded-3xl shadow-xl">
+            <h2 class="text-3xl font-extrabold text-white mb-3">مرحباً بك في منصة النجاح 👋</h2>
+            <p class="text-slate-300 max-w-xl mx-auto">كل ما تحتاجه للتحضير للامتحان الموحد للسادس ابتدائي.</p>
+        </div>
+
+        <h3 class="text-xl font-bold mb-6 text-slate-300">📚 اختر المادة لتصفية الامتحانات:</h3>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-12">
+            <div onclick="filterBySubject('الرياضيات')" id="card-الرياضيات" class="bg-slate-800 border border-slate-700 p-6 rounded-2xl shadow-lg hover:border-amber-500 transition-all cursor-pointer text-center group">
+                <div class="text-4xl mb-4">🔢</div>
+                <h4 class="text-lg font-bold text-amber-400">الرياضيات</h4>
+            </div>
+            <div onclick="filterBySubject('اللغة العربية')" id="card-اللغة العربية" class="bg-slate-800 border border-slate-700 p-6 rounded-2xl shadow-lg hover:border-emerald-500 transition-all cursor-pointer text-center group">
+                <div class="text-4xl mb-4">📝</div>
+                <h4 class="text-lg font-bold text-emerald-400">اللغة العربية</h4>
+            </div>
+            <div onclick="filterBySubject('اللغة الفرنسية')" id="card-اللغة الفرنسية" class="bg-slate-800 border border-slate-700 p-6 rounded-2xl shadow-lg hover:border-blue-500 transition-all cursor-pointer text-center group">
+                <div class="text-4xl mb-4">🥖</div>
+                <h4 class="text-lg font-bold text-blue-400">اللغة الفرنسية</h4>
+            </div>
+            <div onclick="filterBySubject('النشاط العلمي')" id="card-النشاط العلمي" class="bg-slate-800 border border-slate-700 p-6 rounded-2xl shadow-lg hover:border-purple-500 transition-all cursor-pointer text-center group">
+                <div class="text-4xl mb-4">🧪</div>
+                <h4 class="text-lg font-bold text-purple-400">النشاط العلمي</h4>
+            </div>
+        </div>
+
+        <div id="files-section" class="border-t border-slate-800 pt-8">
+            <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-6">
+                <div class="flex items-center gap-3">
+                    <h3 id="section-title" class="text-xl font-bold text-slate-300">📂 الملفات والامتحانات المتوفرة حالياً:</h3>
+                    <button id="clear-filter-btn" onclick="resetFilter()" class="hidden bg-slate-800 hover:bg-slate-700 text-xs text-amber-400 border border-slate-700 px-3 py-1.5 rounded-xl transition-all cursor-pointer">عرض الكل 🔄</button>
+                </div>
+                <div class="w-full md:w-72">
+                    <input type="text" id="search-input" oninput="filterFiles()" placeholder="🔍 ابحث عن امتحان..." class="w-full bg-slate-800 border border-slate-700 text-white rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:border-amber-500">
+                </div>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6" id="files-container">
+                <p class="text-slate-400 text-sm animate-pulse">جاري تحميل الملفات من قاعدة البيانات...</p>
+            </div>
+        </div>
+    </main>
+
+    <div id="toast-container" class="fixed bottom-5 left-5 z-50 space-y-3"></div>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+    <script>
+        const SUPABASE_URL = "https://vjkbvzoqdvtewvxnrhfc.supabase.co";
+        const SUPABASE_KEY = "sb_publishable_omQBpYTxBcZkqRRk4aP1QQ_7OLa0273";
+
+        const dbClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+        let allFiles = [];
+        let selectedSubject = null;
+        let isAdmin = false;
+
+        function checkLoginStatus() {
+            const savedRole = localStorage.getItem('userRole');
+            if (savedRole === 'admin') {
+                isAdmin = true;
+                document.getElementById('admin-dashboard').classList.remove('hidden');
+                document.getElementById('admin-badge').classList.remove('hidden');
+                setupLogoutButton();
+            } else if (savedRole === 'student') {
+                isAdmin = false;
+                document.getElementById('user-badge').classList.remove('hidden');
+                setupLogoutButton();
+            }
+        }
+
+        async function getFiles() {
+            const { data: files, error } = await dbClient
+                .from('files')
+                .select('*')
+                .order('id', { ascending: false }); 
+
+            if (error) {
+                showToast("حدث خطأ أثناء جلب الملفات ❌", "error");
+                return;
+            }
+            allFiles = files; 
+            filterFiles();
+        }
+
+        function displayFiles(filesList) {
+            const container = document.getElementById('files-container');
+            container.innerHTML = ''; 
+
+            if (filesList.length === 0) {
+                container.innerHTML = `<p class="text-slate-400 text-sm col-span-3 text-center py-8">لم نجد أي ملفات ف هاد القسم حالياً! 🧐</p>`;
+                return;
+            }
+
+            filesList.forEach(file => {
+                const deleteButton = isAdmin 
+                    ? `<button onclick="deleteFile(${file.id}, '${file.title}')" class="text-xs text-red-400 hover:text-red-300 font-bold bg-red-950/40 px-2.5 py-1 rounded-lg border border-red-900/60 transition-all cursor-pointer">🗑️ حذف</button>` 
+                    : '';
+
+                let subjectIcon = "📄";
+                if (file.subject === "الرياضيات") subjectIcon = "🔢";
+                else if (file.subject === "اللغة العربية") subjectIcon = "📝";
+                else if (file.subject === "اللغة الفرنسية") subjectIcon = "🥖";
+                else if (file.subject === "النشاط العلمي") subjectIcon = "🧪";
+
+                container.innerHTML += `
+                    <div class="bg-slate-800 border border-slate-700 p-5 rounded-xl shadow-md flex flex-col justify-between hover:border-slate-600 transition-all">
+                        <div>
+                            <div class="flex justify-between items-start gap-2">
+                                <span class="bg-amber-950 text-amber-400 text-xs font-semibold px-2.5 py-1 rounded-full">${subjectIcon} ${file.subject}</span>
+                                ${deleteButton}
+                            </div>
+                            <h4 class="text-md font-bold text-white mt-3">${file.title}</h4>
+                            <p class="text-xs text-slate-400 mt-2">${file.description || 'لا يوجد وصف حالياً'}</p>
+                        </div>
+                        <a href="${file.file_url}" target="_blank" class="mt-5 bg-slate-700 hover:bg-amber-500 hover:text-slate-900 text-white font-medium py-2 px-4 rounded-xl text-center text-sm transition-all shadow-md">
+                            📄 عرض وتحميل الـ PDF
+                        </a>
+                    </div>
+                `;
+            });
+        }
+
+        function filterBySubject(subjectName) {
+            selectedSubject = subjectName;
+            document.getElementById('clear-filter-btn').classList.remove('hidden');
+            document.getElementById('section-title').innerText = `📂 امتحانات مادة ${subjectName}:`;
+            filterFiles();
+            document.getElementById('files-section').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function resetFilter() {
+            selectedSubject = null;
+            document.getElementById('clear-filter-btn').classList.add('hidden');
+            document.getElementById('section-title').innerText = `📂 الملفات والامتحانات المتوفرة حالياً:`;
+            filterFiles();
+        }
+
+        function filterFiles() {
+            const searchText = document.getElementById('search-input').value.toLowerCase();
+            const filtered = allFiles.filter(file => {
+                const matchesSearch = file.title.toLowerCase().includes(searchText);
+                const matchesSubject = selectedSubject ? file.subject === selectedSubject : true;
+                return matchesSearch && matchesSubject;
+            });
+            displayFiles(filtered);
+        }
+
+        function toggleLoginModal() {
+            document.getElementById('login-modal').classList.toggle('hidden');
+        }
+
+        function handleLogin() {
+            const email = document.getElementById('login-email').value;
+            const password = document.getElementById('login-password').value;
+
+            if (email === "admin@success.com" && password === "admin123") {
+                isAdmin = true;
+                localStorage.setItem('userRole', 'admin');
+                document.getElementById('admin-dashboard').classList.remove('hidden');
+                document.getElementById('admin-badge').classList.remove('hidden');
+                document.getElementById('user-badge').classList.add('hidden');
+                showToast("مرحباً بك يا مدير! 🛠️🔥", "success");
+                finishLogin();
+                return;
+            } 
+            isAdmin = false;
+            localStorage.setItem('userRole', 'student');
+            document.getElementById('user-badge').classList.remove('hidden');
+            showToast("تم تسجيل الدخول كـ تلميذ 👤✨", "success");
+            finishLogin();
+        }
+
+        function finishLogin() {
+            setupLogoutButton();
+            toggleLoginModal();
+            filterFiles();
+        }
+
+        function setupLogoutButton() {
+            document.getElementById('login-btn').innerText = "تسجيل الخروج 🚪";
+            document.getElementById('login-btn').setAttribute('onclick', 'handleLogout()');
+        }
+
+        function handleLogout() {
+            isAdmin = false;
+            localStorage.removeItem('userRole');
+            document.getElementById('admin-dashboard').classList.add('hidden');
+            document.getElementById('admin-badge').classList.add('hidden');
+            document.getElementById('user-badge').classList.add('hidden');
+            document.getElementById('login-btn').innerText = "تسجيل الدخول 🔑";
+            document.getElementById('login-btn').setAttribute('onclick', 'toggleLoginModal()');
+            showToast("تم تسجيل الخروج بأمان 👋", "info");
+            filterFiles();
+        }
+
+        // --- 🚀 دالة رفع الـ PDF لـ Storage (adam) وحفظه لايف ---
+        async function addNewFile() {
+            const title = document.getElementById('file-title').value;
+            const subject = document.getElementById('file-subject').value;
+            const description = document.getElementById('file-desc').value;
+            const fileInput = document.getElementById('file-input-pdf');
+
+            if (!title || !fileInput.files || fileInput.files.length === 0) {
+                showToast("عفاك دخل العنوان وعزل ملف PDF! ⚠️", "warning");
+                return;
+            }
+
+            const file = fileInput.files[0];
+            const fileName = `${Date.now()}_${file.name}`;
+            
+            const uploadBtn = document.getElementById('upload-btn');
+            const btnText = document.getElementById('btn-text');
+            uploadBtn.disabled = true;
+            btnText.innerText = "جاري الرفع... ⏳";
+
+            // 1. رفع الملف لـ الباكت adam ديريكت
+            const { data: storageData, error: storageError } = await dbClient
+                .storage
+                .from('adam') // التعديل النادي هنا 🎯
+                .upload(fileName, file);
+
+            if (storageError) {
+                console.error(storageError);
+                showToast("فشل رفع الملف لـ Storage ❌", "error");
+                resetUploadButton();
+                return;
+            }
+
+            // 2. جلب رابط الملف العمومي
+            const { data: urlData } = dbClient
+                .storage
+                .from('adam')
+                .getPublicUrl(fileName);
+
+            const file_url = urlData.publicUrl;
+
+            // 3. حفظ معلومات الملف ف جدول الـ files
+            const { error: dbError } = await dbClient
+                .from('files')
+                .insert([{ title, subject, description, file_url }]);
+
+            if (dbError) {
+                showToast("حدث خطأ أثناء الحفظ ف الجدول! ❌", "error");
+            } else {
+                showToast("تم رفع الـ PDF وحفظه بنجاح أسطوري! 😍🚀", "success");
+                document.getElementById('file-title').value = '';
+                document.getElementById('file-desc').value = '';
+                document.getElementById('file-input-pdf').value = '';
+                getFiles();
+            }
+            resetUploadButton();
+        }
+
+        function resetUploadButton() {
+            const uploadBtn = document.getElementById('upload-btn');
+            const btnText = document.getElementById('btn-text');
+            uploadBtn.disabled = false;
+            btnText.innerText = "رفع وحفظ 💾";
+        }
+
+        async function deleteFile(id, fileTitle) {
+            if (confirm(`واش بغيتي تمسح: "${fileTitle}"؟`)) {
+                const { error } = await dbClient.from('files').delete().eq('id', id);
+                if (error) showToast("خطأ في الحذف! ❌", "error");
+                else {
+                    showToast("تم الحذف بنجاح! 🗑️", "info");
+                    getFiles();
+                }
+            }
+        }
+
+        function showToast(message, type = "success") {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            let bgClass = "bg-emerald-950 border-emerald-800 text-emerald-400";
+            if (type === "error") bgClass = "bg-red-950 border-red-800 text-red-400";
+            if (type === "warning") bgClass = "bg-amber-950 border-amber-800 text-amber-400";
+            if (type === "info") bgClass = "bg-blue-950 border-blue-800 text-blue-400";
+
+            toast.className = `${bgClass} border text-sm font-semibold px-5 py-3 rounded-xl shadow-xl transition-all duration-300 flex items-center gap-2`;
+            toast.innerText = message;
+            container.appendChild(toast);
+            setTimeout(() => toast.remove(), 4000);
+        }
+
+        checkLoginStatus();
+        getFiles();
+    </script>
+</body>
+</html>
